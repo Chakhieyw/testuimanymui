@@ -13,7 +13,7 @@ import FactCheckRoundedIcon from "@mui/icons-material/FactCheckRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import TimerRoundedIcon from "@mui/icons-material/TimerRounded";
 import { alpha } from "@mui/material/styles";
-import { brand, color } from "../../theme/tokens";
+import { brand, color } from "../theme/tokens";
 
 /** รูปร่างของข้อมูล 1 การ์ดตัวเลข */
 export type Stat = {

@@ -9,7 +9,7 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import StatCard from "./StatCard";
-import { stats } from "./data";
+import { stats } from "../../data/dashboard";
 import { alpha } from "@mui/material/styles";
 import { color } from "../../theme/tokens";
 

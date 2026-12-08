@@ -20,7 +20,7 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
-import { scans, statusStyles } from "./data";
+import { scans, statusStyles } from "../../data/dashboard";
 import { panelSx, slate } from "../../theme/tokens";
 
 /** สไตล์ร่วมของเซลล์หัวตาราง (ใช้ซ้ำทุกคอลัมน์) */

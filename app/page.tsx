@@ -4,27 +4,27 @@
  * หน้าแรก (Home page) — ทำหน้าที่แค่ "ประกอบ" section เท่านั้น
  *
  * ลำดับการอ่านไฟล์นี้ = ลำดับที่เห็นบนหน้าจอจริง
- * แต่ละบล็อกถูกแยกไฟล์ไว้ใน `app/components` และรับผิดชอบ
+ * ส่วนที่ใช้ร่วมกันอยู่ใน `app/components` ส่วนของหน้าแรกอยู่ใน `app/_home` และรับผิดชอบ
  * ทั้ง markup, ข้อมูล และสไตล์ของตัวเอง:
  *
- *   layout/     header, footer, พื้นหลังตกแต่ง, ปุ่มลอย
- *   sections/   hero (มี 3D preview) และแบนเนอร์ CTA
- *   dashboard/  การ์ดตัวเลข + ตารางสแกน + mock data
- *   profile/    การ์ดโปรไฟล์ผู้ใช้
- *   viewer/     ตัวอย่างสแกน 3D (ถูกโหลดแบบแยก chunk)
+ *   components/layout/  header, footer, พื้นหลังตกแต่ง, ปุ่มลอย (ใช้ร่วมกันทุกหน้า)
+ *   _home/sections/   hero (มี 3D preview) และแบนเนอร์ CTA
+ *   _home/dashboard/  การ์ดตัวเลข + ตารางสแกน + mock data
+ *   _home/profile/    การ์ดโปรไฟล์ผู้ใช้
+ *   _home/viewer/     ตัวอย่างสแกน 3D (ถูกโหลดแบบแยก chunk)
  *
- * ถ้าไฟล์นี้เริ่มยาว ให้แยก markup ก้อนใหม่ไปเป็น component ใน `sections/`
+ * ถ้าไฟล์นี้เริ่มยาว ให้แยก markup ก้อนใหม่ไปเป็น component ใน `_home/sections/`
  * แล้วเรียกใช้จากตรงนี้เหมือนเดิม
  */
 import Container from "@mui/material/Container";
 import AmbientBackdrop from "./components/layout/AmbientBackdrop";
 import AppHeader from "./components/layout/AppHeader";
 import SiteFooter from "./components/layout/SiteFooter";
-import CtaBanner from "./components/sections/CtaBanner";
-import Hero from "./components/sections/Hero";
-import DashboardStats from "./components/dashboard/DashboardStats";
-import RecentScans from "./components/dashboard/RecentScans";
-import ProfileCard from "./components/profile/ProfileCard";
+import CtaBanner from "./_home/sections/CtaBanner";
+import Hero from "./_home/sections/Hero";
+import DashboardStats from "./_home/dashboard/DashboardStats";
+import RecentScans from "./_home/dashboard/RecentScans";
+import ProfileCard from "./_home/profile/ProfileCard";
 import QuickActionsDial from "./components/layout/QuickActionsDial";
 
 /**

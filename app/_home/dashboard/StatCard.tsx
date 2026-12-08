@@ -10,7 +10,7 @@ import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import type { Stat } from "./data";
+import type { Stat } from "../../data/dashboard";
 import { brand, panelSx } from "../../theme/tokens";
 
 /**
