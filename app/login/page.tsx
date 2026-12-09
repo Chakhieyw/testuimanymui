@@ -21,8 +21,8 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import AmbientBackdrop from "../components/layout/AmbientBackdrop";
 import AppHeader from "../components/layout/AppHeader";
-import { SESSION_KEY } from "../data/session";
-import { login } from "../data/user";
+import { signIn } from "../data/session";
+import { authenticate } from "../data/userStore";
 import { brand, color, gradient, panelSx, slate } from "../theme/tokens";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
@@ -44,14 +44,14 @@ export default function LoginPage() {
     event.preventDefault();
     setSubmitting(true);
     await new Promise((resolve) => setTimeout(resolve, 800));
-    const user = login(username, password);
+    const user = authenticate(username, password);
     if (!user) {
       setError("Invalid username or password");
       setSubmitting(false);
       return;
     }
     setError(null);
-    sessionStorage.setItem(SESSION_KEY, user.id);
+    signIn(user.id);
     /* admin ไปหน้า backoffice ส่วน role อื่นไปหน้า home */
     router.push(user.role === "admin" ? "/admin" : "/home");
     setSubmitting(false);

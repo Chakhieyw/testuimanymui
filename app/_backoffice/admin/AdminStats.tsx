@@ -16,7 +16,7 @@ import type { ComponentType } from "react";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import { formatPrice } from "../../data/products";
 import { useProducts } from "../../data/productStore";
-import { users } from "../../data/user";
+import { useUsers } from "../../data/userStore";
 import { brand, color, panelSx } from "../../theme/tokens";
 
 type Item = {
@@ -27,8 +27,9 @@ type Item = {
 };
 
 export default function AdminStats() {
-  /* อ่านสินค้าจาก store — ตัวเลขจะเปลี่ยนตามที่ admin แก้ไข */
+  /* อ่านสินค้าและผู้ใช้จาก store — ตัวเลขจะเปลี่ยนตามที่ admin แก้ไข/มีคนสมัครใหม่ */
   const products = useProducts();
+  const users = useUsers();
   const revenue = products.reduce((sum, p) => sum + p.price * p.sales, 0);
 
   const items: Item[] = [

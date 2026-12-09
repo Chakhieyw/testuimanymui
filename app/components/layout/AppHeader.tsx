@@ -9,12 +9,12 @@
  * 3. เมนูหลัก (แสดงเฉพาะจอกลางขึ้นไป)
  * 4. ปุ่ม GitHub, ปุ่ม Sign in, รูปโปรไฟล์ (ชิดขวา)
  *
- * หมายเหตุ: เมนูยังเป็นแค่ปุ่ม static ยังไม่ได้ผูกกับ route ใด ๆ
+ * หมายเหตุ: เมนูผูกกับ route จริงแล้ว (Overview -> /, Scans -> /scans)
+ *           และใช้ pathname ตัดสินเมนูที่กำลังเปิดอยู่
  */
 import { alpha } from "@mui/material/styles";
-import { useSyncExternalStore } from "react";
+import Link from "next/link";
 import AppBar from "@mui/material/AppBar";
-
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
@@ -25,20 +25,22 @@ import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import AdminPanelSettingsRoundedIcon from "@mui/icons-material/AdminPanelSettingsRounded";
 import GitHubIcon from "@mui/icons-material/GitHub";
+import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import MenuIcon from "@mui/icons-material/Menu";
 import ThreeSixtyRoundedIcon from "@mui/icons-material/ThreeSixtyRounded";
 import { brand, color, gradient, slate } from "../../theme/tokens";
 import { usePathname, useRouter } from "next/navigation";
-import { SESSION_KEY } from "../../data/session";
-import { users } from "../../data/user";
+import { useSessionUserId } from "../../data/session";
+import { useUsers } from "../../data/userStore";
 
-/** รายการเมนู — ตัวแรกถือว่าเป็นเมนูที่กำลังเปิดอยู่ */
-const navigation = ["Overview"];
+/** รายการเมนู — ใช้ pathname ตัดสินว่าอันไหนกำลังเปิดอยู่ */
+const navigation = [
+  { label: "Overview", href: "/" },
+  { label: "Scans", href: "/scans" },
+];
 
-/* อ่าน session จาก sessionStorage (undefined = ฝั่ง server, null = ยังไม่ log in) */
-const subscribe = () => () => {};
-const readSession = () => sessionStorage.getItem(SESSION_KEY);
-const readServerSession = () => undefined;
+/** หน้าที่ไม่ต้องแสดงปุ่ม Sign in (มีฟอร์ม login อยู่แล้ว) */
+const AUTH_PATHS = ["/login", "/register", "/forgot-password"];
 
 /**
  * @returns header ที่ปักอยู่ด้านบนตลอดเวลา
@@ -46,16 +48,12 @@ const readServerSession = () => undefined;
 export default function AppHeader() {
   const router = useRouter();
   const pathname = usePathname();
-  /* หน้า login / register ไม่ต้องแสดงปุ่ม Sign in ใน header */
-  const hideSignIn = pathname === "/login" || pathname === "/register";
-
-  const userId = useSyncExternalStore(
-    subscribe,
-    readSession,
-    readServerSession,
-  );
-  /* ลิงก์ Admin แสดงเฉพาะเมื่อ log in ด้วย role admin */
+  const userId = useSessionUserId();
+  /* ผู้ใช้มาจาก store (รวมคนที่สมัครใหม่) — ลิงก์ Admin แสดงเฉพาะ role admin */
+  const users = useUsers();
   const isAdmin = users.find((u) => u.id === userId)?.role === "admin";
+  /* ซ่อนปุ่ม Sign in เมื่อ log in อยู่แล้ว หรืออยู่หน้าที่มีฟอร์ม login */
+  const hideSignIn = Boolean(userId) || AUTH_PATHS.includes(pathname);
 
   return (
     <AppBar
@@ -132,11 +130,13 @@ export default function AppHeader() {
           aria-label="Primary"
           sx={{ ml: 4, display: { xs: "none", md: "flex" } }}
         >
-          {navigation.map((item, index) => {
-            const isActive = index === 0;
+          {navigation.map((item) => {
+            const isActive = pathname === item.href;
             return (
               <Button
-                key={item}
+                key={item.label}
+                component={Link}
+                href={item.href}
                 color="inherit"
                 size="small"
                 sx={{
@@ -150,7 +150,7 @@ export default function AppHeader() {
                   },
                 }}
               >
-                {item}
+                {item.label}
               </Button>
             );
           })}
@@ -193,19 +193,37 @@ export default function AppHeader() {
           </Button>
         )}
 
-        {/* ปุ่ม Sign in (ยังไม่ผูก action) */}
-        <Button
-          variant="outlined"
-          sx={{
-            display: hideSignIn ? "none" : { xs: "none", sm: "inline-flex" },
-            borderRadius: 999,
-          }}
-          onClick={() => {
-            router.push("/login");
-          }}
-        >
-          Sign in
-        </Button>
+        {/* ลิงก์โปรไฟล์ — แสดงเฉพาะเมื่อ log in อยู่ */}
+        {userId && (
+          <Tooltip title="My profile">
+            <IconButton
+              size="small"
+              aria-label="My profile"
+              onClick={() => {
+                router.push("/profile");
+              }}
+              sx={{ color: "text.secondary" }}
+            >
+              <PersonRoundedIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        )}
+
+        {/* ปุ่ม Sign in — ซ่อนเมื่อ log in อยู่แล้ว (หรืออยู่หน้า login/register/forgot-password) */}
+        {!hideSignIn && (
+          <Button
+            variant="outlined"
+            sx={{
+              display: { xs: "none", sm: "inline-flex" },
+              borderRadius: 999,
+            }}
+            onClick={() => {
+              router.push("/login");
+            }}
+          >
+            Sign in
+          </Button>
+        )}
       </Toolbar>
     </AppBar>
   );

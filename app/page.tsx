@@ -10,7 +10,7 @@
  *   components/layout/  header, footer, พื้นหลังตกแต่ง, ปุ่มลอย (ใช้ร่วมกันทุกหน้า)
  *   _home/sections/   hero (มี 3D preview) และแบนเนอร์ CTA
  *   _home/dashboard/  การ์ดตัวเลข + ตารางสแกน + mock data
- *   _home/profile/    การ์ดโปรไฟล์ผู้ใช้
+ *   components/layout/  header, footer, พื้นหลังตกแต่ง, ปุ่มลอย, การ์ดโปรไฟล์ (ใช้ร่วมกันทุกหน้า)
  *   _home/viewer/     ตัวอย่างสแกน 3D (ถูกโหลดแบบแยก chunk)
  *
  * ถ้าไฟล์นี้เริ่มยาว ให้แยก markup ก้อนใหม่ไปเป็น component ใน `_home/sections/`
@@ -24,13 +24,20 @@ import CtaBanner from "./_home/sections/CtaBanner";
 import Hero from "./_home/sections/Hero";
 import DashboardStats from "./_home/dashboard/DashboardStats";
 import RecentScans from "./_home/dashboard/RecentScans";
-import ProfileCard from "./_home/profile/ProfileCard";
+import ProfileCard from "./components/layout/ProfileCard";
 import QuickActionsDial from "./components/layout/QuickActionsDial";
+import { useSessionUserId } from "./data/session";
+import { useUsers } from "./data/userStore";
 
 /**
  * @returns หน้า dashboard ทั้งหน้า
  */
 export default function HomePage() {
+  const userId = useSessionUserId();
+  const users = useUsers();
+  /* ถ้ายังไม่ log in จะไม่มี user — การ์ดโปรไฟล์จะโชว์ค่าเริ่มต้นของตัวเอง */
+  const user = users.find((u) => u.id === userId);
+
   return (
     /* relative + flex-1: ให้ main ขยายเต็มพื้นที่ที่ layout เหลือให้ */
     <main className="relative flex-1">
@@ -48,15 +55,34 @@ export default function HomePage() {
           <DashboardStats />
         </div>
 
-        {/* 2 คอลัมน์: ตารางสแกนล่าสุด (กว้างกว่า) + การ์ดโปรไฟล์ */}
+        {/* 2 คอลัมน์: ตารางสแกนล่าสุด (กว้างกว่า) + การ์ดโปรไฟล์
+            การ์ดอ่านจาก session จริงถ้า log in อยู่ */}
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
           <RecentScans />
-          <ProfileCard name="Dr. Anya S." age={34} role="admin" />
+          {user ? (
+            <ProfileCard
+              name={user.name}
+              age={user.age}
+              role={user.role}
+              email={user.email}
+              username={user.username}
+            />
+          ) : (
+            <ProfileCard />
+          )}
         </div>
 
-        {/* แบนเนอร์ชวนใช้งาน + footer */}
+        {/* แบนเนอร์ชวนใช้งาน + footer
+            footer ของหน้านี้ส่ง anchor ที่มีจริงในหน้ามาเอง */}
         <CtaBanner />
-        <SiteFooter />
+        <SiteFooter
+          links={[
+            { label: "Viewer", href: "#viewer" },
+            { label: "Overview", href: "#practice-overview" },
+            { label: "Scans", href: "/scans" },
+            { label: "Contact", href: "mailto:hello@odontolab.app" },
+          ]}
+        />
       </Container>
 
       {/* ปุ่มลอยมุมขวาล่าง (fixed) จึงต้องอยู่นอก Container */}

@@ -1,11 +1,8 @@
 /**
- * ข้อมูลตัวอย่าง (mock data) ของผู้ใช้
+ * ข้อมูลตัวอย่าง (mock data) ของผู้ใช้ — เป็น "ข้อมูลตั้งต้น" (seed) เท่านั้น
  *
- * แยกออกมาจาก component เพื่อให้เวลาต่อ API จริงแก้แค่ไฟล์นี้
- * - `users`   = ผู้ใช้ทั้งหมด 10 คน (admin 1 คน + user 9 คน)
- * - `admin`   = ผู้ดูแลระบบ (คนเดียว)
- * - `members` = ผู้ใช้ทั่วไป 9 คน (ไม่รวม admin)
- * - `login`   = ตรวจ username/pw แล้วคืนผู้ใช้ (หรือ null)
+ * การอ่าน/เพิ่มผู้ใช้จริงทำผ่าน data/userStore.ts (รวมคนที่สมัครใหม่ด้วย)
+ * ไฟล์นี้ไม่ควรถูก import โดยตรงจาก component — ใช้ userStore แทน
  *
  * ⚠️ `pw` เป็นข้อความธรรมดาเพราะเป็นข้อมูลจำลองเท่านั้น
  *    ของจริงต้องเก็บเป็น hash ที่ฝั่ง server และห้ามส่งมาที่ client
@@ -120,19 +117,3 @@ export const users: User[] = [
     pw: "Santos@1234",
   },
 ];
-
-/** ผู้ดูแลระบบ (มีคนเดียวใน mock data นี้) */
-export const admin: User = users.find((u) => u.role === "admin") ?? users[0];
-
-/** ผู้ใช้ทั่วไป 9 คน (ไม่รวม admin) */
-export const members: User[] = users.filter((u) => u.role === "user");
-
-/**
- * ตรวจ username + รหัสผ่านสำหรับหน้า log in (mock)
- * @returns ผู้ใช้ที่ตรงกัน หรือ null ถ้า username/รหัสผ่านผิด
- */
-export function login(username: string, pw: string): User | null {
-  return (
-    users.find((u) => u.username === username.trim() && u.pw === pw) ?? null
-  );
-}

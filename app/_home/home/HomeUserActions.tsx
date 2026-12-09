@@ -2,6 +2,7 @@
 
 /**
  * ส่วนผู้ใช้ใน App bar ของหน้า Home: avatar + ชื่อ + ป้าย admin + ปุ่ม Sign out
+ * กด avatar/ชื่อแล้วไปหน้าโปรไฟล์ (/profile)
  */
 import Link from "next/link";
 import Avatar from "@mui/material/Avatar";
@@ -27,9 +28,21 @@ export default function HomeUserActions({
   return (
     <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
       <Stack
+        component={Link}
+        href="/profile"
         direction="row"
         spacing={1}
-        sx={{ alignItems: "center", display: { xs: "none", sm: "flex" } }}
+        sx={{
+          alignItems: "center",
+          display: { xs: "none", sm: "flex" },
+          color: "inherit",
+          textDecoration: "none",
+          borderRadius: 999,
+          py: 0.25,
+          px: 0.75,
+          transition: "background-color 140ms ease",
+          "&:hover": { backgroundColor: brand(0.08) },
+        }}
       >
         <Avatar
           sx={{

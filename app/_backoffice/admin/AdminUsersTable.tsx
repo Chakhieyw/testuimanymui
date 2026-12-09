@@ -18,10 +18,11 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import { alpha } from "@mui/material/styles";
-import { users } from "../../data/user";
+import { useUsers } from "../../data/userStore";
 import { brand, color, panelSx } from "../../theme/tokens";
 
 export default function AdminUsersTable() {
+  const users = useUsers();
   const [query, setQuery] = useState("");
 
   const rows = useMemo(() => {
@@ -30,7 +31,7 @@ export default function AdminUsersTable() {
     return users.filter((u) =>
       [u.name, u.username, u.email, u.id].some((v) => v.toLowerCase().includes(q)),
     );
-  }, [query]);
+  }, [users, query]);
 
   return (
     <Box sx={{ ...panelSx, p: { xs: 2, sm: 3 } }}>

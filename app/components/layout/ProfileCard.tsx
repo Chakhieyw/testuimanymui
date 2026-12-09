@@ -12,6 +12,7 @@
  * เป็น presentational component: ผู้เรียกเป็นคนกำหนดว่าจะแสดงใคร
  * (ค่า default ด้านล่างคือผู้ใช้ตัวอย่าง)
  */
+import Link from "next/link";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -31,6 +32,10 @@ type Props = {
   name?: string;
   age?: number;
   role?: UserRole;
+  email?: string;
+  username?: string;
+  /** แสดงปุ่ม "View profile" หรือไม่ (ปิดเมื่อการ์ดนี้อยู่ในหน้า /profile เอง) */
+  showProfileLink?: boolean;
 };
 
 /** แปลงบทบาทภายในเป็นคำที่ผู้ใช้อ่านเข้าใจ */
@@ -63,6 +68,9 @@ export default function ProfileCard({
   name = "Dr. Anya S.",
   age = 34,
   role = "admin",
+  email = "anya.s@clinic.example",
+  username = "anya",
+  showProfileLink = true,
 }: Props) {
   return (
     <Paper elevation={0} sx={{ ...panelSx, p: 3, height: "100%" }}>
@@ -112,6 +120,8 @@ export default function ProfileCard({
         <FactRow label="Age" value={`${age} years`} />
         <FactRow label="Role" value={roleLabels[role]} />
         <FactRow label="Plan" value="Clinic Pro" />
+        <FactRow label="Email" value={email} />
+        <FactRow label="Username" value={username} />
       </Stack>
 
       <Divider sx={{ my: 2.5 }} />
@@ -124,10 +134,14 @@ export default function ProfileCard({
         </Typography>
       </Stack>
 
-      {/* badge สิทธิ์การใช้งาน */}
-      <Stack direction="row" spacing={1} sx={{ mt: 3 }}>
+      {/* badge สิทธิ์การใช้งาน — แสดงตาม role จริง */}
+      <Stack
+        direction="row"
+        spacing={1}
+        sx={{ mt: 3, flexWrap: "wrap", rowGap: 1 }}
+      >
         <Chip
-          label="Admin access"
+          label={role === "admin" ? "Admin access" : "Store access"}
           size="small"
           sx={{
             color: "primary.light",
@@ -143,9 +157,19 @@ export default function ProfileCard({
         />
       </Stack>
 
-      <Button fullWidth variant="outlined" size="small" sx={{ mt: 3, borderRadius: 999 }}>
-        View profile
-      </Button>
+      {/* ลิงก์ไปหน้าโปรไฟล์เต็ม (ปิดได้ — การ์ดในหน้า /profile ไม่ต้องมี) */}
+      {showProfileLink && (
+        <Button
+          component={Link}
+          href="/profile"
+          fullWidth
+          variant="outlined"
+          size="small"
+          sx={{ mt: 3, borderRadius: 999 }}
+        >
+          View profile
+        </Button>
+      )}
     </Paper>
   );
 }
@@ -157,7 +181,10 @@ export default function ProfileCard({
  */
 function FactRow({ label, value }: { label: string; value: string }) {
   return (
-    <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "baseline" }}>
+    <Stack
+      direction="row"
+      sx={{ justifyContent: "space-between", alignItems: "baseline" }}
+    >
       <Typography variant="body2" sx={{ color: "text.secondary" }}>
         {label}
       </Typography>

@@ -2,16 +2,22 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import Alert from "@mui/material/Alert";
 import Container from "@mui/material/Container";
 import MuiLink from "@mui/material/Link";
 import { Box, Button, TextField, Typography } from "@mui/material";
 import AmbientBackdrop from "../components/layout/AmbientBackdrop";
 import AppHeader from "../components/layout/AppHeader";
+import { signIn } from "../data/session";
+import { signUp } from "../data/userStore";
 import { brand, color, gradient, panelSx, slate } from "../theme/tokens";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -19,6 +25,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const passwordMismatch =
     confirmPassword.length > 0 && password !== confirmPassword;
@@ -27,9 +34,25 @@ export default function RegisterPage() {
     event.preventDefault();
     if (passwordMismatch) return;
     setSubmitting(true);
-    // TODO: connect to the real registration API
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    setSubmitting(false);
+    setError(null);
+
+    /* TODO: ต่อ API สมัครสมาชิกจริง — ตอนนี้บันทึกลง userStore (localStorage) */
+    await new Promise((resolve) => setTimeout(resolve, 600));
+
+    try {
+      const user = signUp({
+        name,
+        username,
+        email,
+        pw: password,
+      });
+      /* สมัครเสร็จให้ log in ให้เลย แล้วพาไปหน้าร้าน */
+      signIn(user.id);
+      router.push("/home");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create account");
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -72,6 +95,16 @@ export default function RegisterPage() {
             backgroundColor: slate(0.04),
           }}
         >
+          {error && <Alert severity="error">{error}</Alert>}
+
+          <TextField
+            label="Name"
+            type="text"
+            autoComplete="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            fullWidth
+          />
           <TextField
             label="Email"
             type="email"

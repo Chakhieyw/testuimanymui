@@ -13,6 +13,7 @@ import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import AdminPanelSettingsRoundedIcon from "@mui/icons-material/AdminPanelSettingsRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import StorefrontRoundedIcon from "@mui/icons-material/StorefrontRounded";
 import { alpha } from "@mui/material/styles";
 import { brand, color, gradient, slate } from "../../theme/tokens";
@@ -58,12 +59,22 @@ export default function AdminAppBar({ userName, onSignOut }: Props) {
 
         <Box sx={{ flexGrow: 1 }} />
 
-        <Typography
-          variant="body2"
-          sx={{ color: color.inkMuted, display: { xs: "none", sm: "block" } }}
+        {/* ชื่อผู้ใช้ — กดแล้วไปหน้าโปรไฟล์ */}
+        <Button
+          component={Link}
+          href="/profile"
+          size="small"
+          variant="text"
+          startIcon={<PersonRoundedIcon />}
+          sx={{
+            color: color.inkMuted,
+            fontWeight: 600,
+            textTransform: "none",
+            display: { xs: "none", sm: "inline-flex" },
+          }}
         >
           {userName}
-        </Typography>
+        </Button>
         {/* ?store=1 = ตั้งใจเข้าหน้าร้านในฐานะ admin (ไม่ถูกเด้งกลับ /admin) */}
         <Button
           component={Link}
